@@ -1,0 +1,25 @@
+# Generated ICC2 design library and reports
+nlib/*
+!nlib/.gitkeep
+reports/*
+!reports/.gitkeep
+
+# Tool logs and command files
+*.log
+icc2.log*
+command.log*
+*.svf
+*.vpd
+
+# Generated data / intermediate files
+*.nlib
+*.ndm
+*.ddc
+*.def
+*.def.gz
+*.spef
+fp.def
+work/
+alib-*/
+*.swp
+*.swo

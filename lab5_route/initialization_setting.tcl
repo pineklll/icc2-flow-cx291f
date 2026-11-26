@@ -1,0 +1,1 @@
+../scripts_block/initialization_setting.tcl
