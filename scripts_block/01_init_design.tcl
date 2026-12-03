@@ -27,7 +27,7 @@ connect_pg_net -net VSS [get_pins -physical_context *GNDK] -verbose
 
 
 ###fp
-#initialize_floorplan -control_type die -boundary {{0 0}  {125.84 95}} -core_offset  {3.64 3.6 3.64 3.6}
+initialize_floorplan -control_type die -boundary {{0 0}  {125.84 95}} -core_offset  {3.64 3.6 3.64 3.6}
 #move sram manually
 
 set inport [remove_from_collection [get_ports *] [get_ports * -filter "direction==out"]]

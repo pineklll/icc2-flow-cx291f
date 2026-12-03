@@ -12,6 +12,8 @@ command.log*
 *.vpd
 
 # Generated data / intermediate files
+data/
+icc2_output.txt
 *.nlib
 *.ndm
 *.ddc

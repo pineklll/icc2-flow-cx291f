@@ -5,7 +5,7 @@ on the HL055P 55 nm, 7-metal (M1–M6 + RDL) process. This is the ICC2
 counterpart of a Cadence Innovus flow for the same design: one SRAM macro
 (`mem55lpw128d16sp`), one clock `Int_clk` (3 ns period).
 
-The flow is split into four scripts. Each script opens the shared NDM design
+The flow is split into five scripts. Each script opens the shared NDM design
 library `nlib/example1Sram.nlib`, copies the previous block, runs its stage,
 and saves a new block:
 
@@ -17,6 +17,7 @@ and saves a new block:
 | (same script, second half) | `clock_opt_opto` | `example1Sram_clock_opt_cts` | `example1Sram_clock_opt_opto` |
 | `scripts_block/04_route.tcl` | `route` | `example1Sram_clock_opt_opto` | `example1Sram_route` |
 | (same script, second half) | `route_opt` | `example1Sram_route` | `example1Sram_route_opt` |
+| `lab6_finish/05_finish.tcl` | `chipfinish` | `example1Sram_route_opt` | `example1Sram_chipfinish` |
 
 ## Requirements
 
@@ -24,9 +25,12 @@ and saves a new block:
   (developed with R-2020.09-SP5).
 - The course library tree mounted at `/mnt/nfs_share/EE291F`:
   - technology file `tech/HL055P_7M6X1T4_RDL.tf`
-  - NDM references `library/ndm/std/M31GPSC900HL055PR.ndm`,
+  - NDM references `library/ndm/std/M31GPSC900HL055PR.ndm` (RVT),
+    `library/ndm/std/M31GPSC900HL055PL.ndm` (LVT), and
     `library/ndm/mem/mem55lpw128d16sp.ndm`
   - netlist and SDC under `input/`, TLU+ under `library/tlup/`
+  - for chipfinish: cell GDS under `library/gds/` and the layer map
+    `/mnt/sharefile/EE291F/tech/icc2gds.map`
   - these paths are hard-coded in `scripts_block/common_setting.tcl`; adapt
     them for your environment.
 - An ICC2 license.
@@ -40,8 +44,10 @@ lab2_floorplan/    01_init_design.tcl symlink (+ settings, pns.tcl)
 lab3_place/        02_place_opt.tcl symlink (+ settings, scenarios)
 lab4_cts/          03_clock_opt_cts.tcl symlink (+ settings, scenarios)
 lab5_route/        04_route.tcl symlink (+ settings, scenarios)
+lab6_finish/       05_finish.tcl symlink (+ settings, scenarios)
 nlib/              generated NDM design library (not versioned)
 reports/           generated reports (not versioned)
+data/              generated GDS/netlist exports (not versioned)
 reference/         example1Sram_new.sdc — a local, unused copy of the SDC
 ```
 
@@ -65,6 +71,7 @@ cd lab2_floorplan && icc2_shell -f 01_init_design.tcl   # creates nlib + init_de
 cd ../lab3_place   && icc2_shell -f 02_place_opt.tcl
 cd ../lab4_cts     && icc2_shell -f 03_clock_opt_cts.tcl # CTS + clock_opt_opto
 cd ../lab5_route   && icc2_shell -f 04_route.tcl         # route + route_opt
+cd ../lab6_finish  && icc2_shell -f 05_finish.tcl        # chipfinish + GDS/netlist export
 ```
 
 For the GUI instead of batch:
@@ -93,6 +100,10 @@ icc2_shell -gui            # then: source common_setting.tcl; source 01_init_des
 - **04_route.tcl**: `route_auto` (route block), then a `route_opt` block with
   propagated clocks and uncertainty 0.15/0.04, `route_opt`, `check_legality`,
   QoR/setup/hold/DRV reports, `check_lvs` short/open, `check_routes`.
+- **05_finish.tcl**: inserts decap and filler cells, runs `route_eco`,
+  reconnects PG, adds VDD/VSS text labels on M6/TEXT_M6, saves the
+  `chipfinish` block, and exports GDS (merged with the cell GDS), a
+  post-layout Verilog netlist, and an LVS netlist to `data/`.
 
 ## MMMC scenarios
 
@@ -127,3 +138,6 @@ M2–M5 in place/route (M6 reserved for power).
 - `01_init_design.tcl` also writes `fp.def` in the current directory
   (`write_def -cell_types macro ...`) and leaves an optional `read_def`
   commented out.
+- `05_finish.tcl` writes `data/<design>_chipfinish.gds.gz`,
+  `<design>_chipfinish.v.gz` and `<design>_chipfinish.lvs.v.gz`. The `data/`
+  directory is created by the script and is not versioned.

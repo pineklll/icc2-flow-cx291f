@@ -9,7 +9,7 @@ the HL055P 55 nm, 7-metal (M1–M6 + RDL) process. One SRAM macro
 (`mem55lpw128d16sp`), one clock `Int_clk` (3 ns). The flow reads all
 technology libraries, the netlist and the SDC from `/mnt/nfs_share/EE291F`.
 
-Four scripts drive six block snapshots stored in a shared NDM library
+Five scripts drive seven block snapshots stored in a shared NDM library
 `nlib/example1Sram.nlib`:
 
 | Script | Blocks created (in order) |
@@ -18,6 +18,7 @@ Four scripts drive six block snapshots stored in a shared NDM library
 | `scripts_block/02_place_opt.tcl` | `example1Sram_place_opt` |
 | `scripts_block/03_clock_opt_cts.tcl` | `example1Sram_clock_opt_cts`, `example1Sram_clock_opt_opto` |
 | `scripts_block/04_route.tcl` | `example1Sram_route`, `example1Sram_route_opt` |
+| `scripts_block/05_finish.tcl` | `example1Sram_chipfinish` |
 
 Each script `open_lib ../nlib/example1Sram.nlib`, `copy_block` from the
 previous block, runs its stage, `save_block -as <new block>`, `save_lib -all`,
@@ -33,6 +34,7 @@ cd lab2_floorplan && icc2_shell -f 01_init_design.tcl   # create nlib + init_des
 cd ../lab3_place   && icc2_shell -f 02_place_opt.tcl
 cd ../lab4_cts     && icc2_shell -f 03_clock_opt_cts.tcl
 cd ../lab5_route   && icc2_shell -f 04_route.tcl
+cd ../lab6_finish  && icc2_shell -f 05_finish.tcl
 ```
 
 GUI: `cd lab2_floorplan && icc2_shell -gui`, then source the scripts.
@@ -78,6 +80,8 @@ Reports are written to `reports/<step>/`:
   `report_timing.<scenario>.data.rpt`, `report_timing.hold.<scenario>.data.rpt`,
   `report_constraints.max_{tran,cap}.<scenario>.rpt`; plus `check_lvs`
   (short/open) and `check_routes` in the log.
+- `05_finish.tcl`: no `reports/` output; exports
+  `data/<design>_chipfinish.gds.gz`, `.v.gz`, and `.lvs.v.gz`.
 
 ## Gotchas
 
@@ -89,5 +93,10 @@ Reports are written to `reports/<step>/`:
   Git checkout loses them, recreate them or copy the files.
 - `01_init_design.tcl` writes `fp.def` into the working directory; the
   `read_def ./fp.def` line is commented out.
+- `05_finish.tcl` writes GDS/netlists to `../data/` (created by the script,
+  not versioned) and needs the cell GDS files plus
+  `/mnt/sharefile/EE291F/tech/icc2gds.map`.
+- `lab6_finish/` depends on `scenarios_setup.tcl`; it is symlinked alongside
+  the other lab directories.
 - `reference/example1Sram_new.sdc` differs from the NFS SDC and is not sourced
   by the flow; `scenarios_setup.tcl` uses `$datadir/example1Sram.sdc`.

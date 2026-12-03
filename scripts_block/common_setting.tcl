@@ -20,6 +20,7 @@ set synopsys_tech_tf "$sharepath/tech/HL055P_7M6X1T4_RDL.tf"
 ##std cell and mem ndm
 set ndm_files ""
 lappend ndm_files "$sharepath/library/ndm/std/M31GPSC900HL055PR.ndm"
+lappend ndm_files "$sharepath/library/ndm/std/M31GPSC900HL055PL.ndm"
 lappend ndm_files "$sharepath/library/ndm/mem/mem55lpw128d16sp.ndm"
 
 
