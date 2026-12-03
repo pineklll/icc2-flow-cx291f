@@ -34,7 +34,7 @@ set_lib_cell_purpose -include cts $cts_inv_cells
 ###clock tree options
 set all_master_clocks [get_clocks -filter "is_virtual==false&&is_generated==false"]
 set all_real_clocks [get_clocks -filter "is_virtual==false"]
-remove_clock_tree_options -all
+remove_clock_tree_options -all -target_skew -target_latency
 set_clock_tree_options -clocks [get_clocks $all_master_clocks] -target_skew 0.02
 set_clock_tree_options -clocks [get_clocks $all_master_clocks] -target_latency 0.2
 
