@@ -100,7 +100,7 @@ clock_opt -from build_clock -to route_clock
 ###connect pg
 connect_pg_net -all_blocks -automatic
 
-set_dont_touch [get_lib_cells $cts_inv_cells] false
+set_dont_touch [get_lib_cells $cts_inv_cells] true
 set_attr [get_lib_cells $cts_inv_cells] dont_use false
 
 
